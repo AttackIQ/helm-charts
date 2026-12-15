@@ -1,7 +1,7 @@
 # AttackIQ Endpoint Agent in Kubernetes
 
-![App: 3.9.60-1](https://img.shields.io/badge/App_Version-3.9.60--1-informational?style=flat-square)
-![Chart: 0.4.11-beta](https://img.shields.io/badge/Chart_Version-0.4.11--beta-informational?style=flat-square)
+![App: 3.11.29-1](https://img.shields.io/badge/App_Version-3.11.29--1-informational?style=flat-square)
+![Chart: 0.5.0](https://img.shields.io/badge/Chart_Version-0.5.0-informational?style=flat-square)
 
 This is a helm chart for provisioning an AttackIQ endpoint agent into a k8s cluster.
 
@@ -20,12 +20,18 @@ This is a helm chart for provisioning an AttackIQ endpoint agent into a k8s clus
 
 ### Tool Versions
 
-These are the tool versions used to develop and deploy the chart. Your kubernetes should at least be on version `v1.26` -- use earlier releases at your own risk! 
+The chart was last tested with the tool versions below. Older versions are not tested; use them at your own risk.
 While you may use the cluster of your choice when selecting a staging environment, we recommend using `minikube` for local testing.
 
-* `kubectl`: at least `v1.26.1`
-* `helm`: at least `v3.11.2`
-* `minikube`: at least `v1.29.0` (staging/local only)
+* Kubernetes: `v1.35.1`
+* `kubectl`: `v1.37.3`
+* `helm`: `v4.3.3` (Helm 3 also works with the commands below)
+* `minikube`: `v1.38.1` (staging/local only)
+
+### Agent Version
+
+Current Kubernetes scenarios require agent `3.10.5` or later, which bundles Python 3.13 or later.
+Chart `0.4.0` deploys agent `3.8.21` (Python 3.11) and is too old for them. See [Upgrading and Checking the Agent Version](#upgrading-and-checking-the-agent-version).
 
 ## Repo
 
@@ -35,9 +41,9 @@ To refresh the repo (get new helm charts):
 
 `helm repo update`
 
-To see which version of the chart you have:
+To see which version of the chart the repo offers:
 
-`helm search repo | grep aiq-agent-k8s`
+`helm search repo attackiq/aiq-agent-k8s`
 
 ## Configure
 
@@ -75,14 +81,23 @@ You are now ready to install the helm chart.
 
 ## Install
 
-`helm install --debug aiq-agent-k8s attackiq/aiq-agent-k8s --create-namespace --namespace aiq-agent-k8s --wait --timeout 10m`
+```
+helm upgrade --install aiq-agent-k8s attackiq/aiq-agent-k8s \
+  --version 0.5.0 \
+  --namespace aiq-agent-k8s \
+  --wait --timeout 10m
+```
+
+`helm upgrade --install` installs the chart when it is not present and upgrades an existing release otherwise, so the same command works for a new install and for an update.
 
 When this command finishes, you should have a pod named `aiq-agent-k8s-0` running the agent. Check the logs on the pod for any errors or agent messages.
 
-Note that while we have given a `--timeout` of `10m`, depending on the speed of your network, it may take longer to pull the initial image which is a few hundred
-megabytes in size.
-If the above command times out, check the status with `kubectl get pods -n aiq-agent-k8s` and `kubectl describe pod <pod_name> -n aiq-agent-k8s` to see the
-specific status of the pod. 
+The agent image is several gigabytes uncompressed, so the first pull can take a while. If the command times out, check the status with
+`kubectl get pods -n aiq-agent-k8s` and `kubectl describe pod <pod_name> -n aiq-agent-k8s` to see the specific status of the pod.
+
+### Choosing the Image OS
+
+Images are published for Ubuntu (default) and Oracle Linux. To use the Oracle Linux image, add `--set image.os=oracle` to the install command.
 
 ### Setting Replica Count
 If you wish to have more than one agent, make sure you have the following:
@@ -95,6 +110,29 @@ Pre-populating the GUID in the agent configmap is recommended, but not required.
 agent will generate a random GUID for itself. This means that if the chart is re-provisioned, such as in an update, the
 GUID will change and the agent will be treated as a new install by the platform. This can have undesirable effects on
 reporting, which is why we are recommending (but not enforcing) that you pre-populate the GUID.
+
+## Upgrading and Checking the Agent Version
+
+To see which agent version a running pod has:
+
+```
+kubectl exec -n aiq-agent-k8s aiq-agent-k8s-0 -- /home/aiq-svc/.attackiq/agent/ai_exec_server version
+```
+
+The first field of the output is the agent version, for example `3.11.29-REL`, and the last is the bundled Python version.
+
+To upgrade an existing installation, including one installed from chart `0.4.0`, refresh the repo and run the install command above:
+
+```
+helm repo update
+helm upgrade --install aiq-agent-k8s attackiq/aiq-agent-k8s \
+  --version 0.5.0 \
+  --namespace aiq-agent-k8s \
+  --wait --timeout 10m
+```
+
+The agent configmap is kept across upgrades. If the GUID is set in the configmap (see [Setting GUID](#setting-guid)), the upgraded agent keeps its identity on the platform.
+Check the version again after the upgrade.
 
 ## Uninstall
 
