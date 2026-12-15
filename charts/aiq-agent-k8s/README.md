@@ -1,7 +1,7 @@
 # AttackIQ Endpoint Agent in Kubernetes
 
 ![App: 3.11.29-1](https://img.shields.io/badge/App_Version-3.11.29--1-informational?style=flat-square)
-![Chart: 0.5.1](https://img.shields.io/badge/Chart_Version-0.5.1-informational?style=flat-square)
+![Chart: 0.5.2](https://img.shields.io/badge/Chart_Version-0.5.2-informational?style=flat-square)
 
 This is a helm chart for provisioning an AttackIQ endpoint agent into a k8s cluster.
 
@@ -85,7 +85,7 @@ You are now ready to install the helm chart.
 
 ```
 helm upgrade --install aiq-agent-k8s attackiq/aiq-agent-k8s \
-  --version 0.5.1 \
+  --version 0.5.2 \
   --namespace aiq-agent-k8s \
   --wait --timeout 10m
 ```
@@ -100,6 +100,16 @@ The agent image is several gigabytes uncompressed, so the first pull can take a 
 ### Choosing the Image OS
 
 Images are published for Ubuntu (default) and Oracle Linux. To use the Oracle Linux image, add `--set image.os=oracle` to the install command.
+
+### Installing on OpenShift
+
+The agent runs as UID 1000. The default OpenShift SCC, `restricted-v2`, does not allow a fixed UID, so without this option the pod is never created. On OpenShift, add this to the install (and upgrade) command:
+
+`--set openshift.enabled=true`
+
+This creates one RoleBinding in the agent namespace that lets the agent's service account use the built-in `nonroot-v2` SCC. `nonroot-v2` still requires a non-root user, drops all capabilities and blocks privilege escalation. Nothing is granted outside the agent namespace.
+
+If you already granted an SCC yourself (for example with `oc adm policy add-scc-to-user nonroot-v2 -z default -n aiq-agent-k8s`), that grant keeps working. You can keep it or switch to the option and remove it.
 
 ### Setting Replica Count
 If you wish to have more than one agent, make sure you have the following:
@@ -128,7 +138,7 @@ To upgrade an existing installation, including one installed from chart `0.4.0`,
 ```
 helm repo update
 helm upgrade --install aiq-agent-k8s attackiq/aiq-agent-k8s \
-  --version 0.5.1 \
+  --version 0.5.2 \
   --namespace aiq-agent-k8s \
   --wait --timeout 10m
 ```
@@ -184,3 +194,5 @@ If you have provisioned more than one agent, replace the `0` with the appropriat
 * If the deployment is in an unrecoverable state such as `ImagePullBackoff`, you may delete the deployment with helm (see Uninstall),
 fix the issue, and reinstall it.
 * If the initial image pull seems to be taking a long time, describe the pod to see if there are any errors. Otherwise, you may have a slow network connection.
+* The agent image is about 3.5 GB uncompressed. On nodes with little free disk, such as a single-node OpenShift Local or minikube VM, the node can report `DiskPressure` and evict the pod. Check with `kubectl describe node`, and give the node more disk or free some up.
+* On OpenShift, if `kubectl describe statefulset aiq-agent-k8s -n aiq-agent-k8s` shows `unable to validate against any security context constraint`, install with `--set openshift.enabled=true` (see Installing on OpenShift).

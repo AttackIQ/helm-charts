@@ -41,6 +41,11 @@ securityContext:
   runAsNonRoot: true
   runAsUser: 1000
 
+openshift:
+  # Set to true on OpenShift. Grants the agent's service account the built-in
+  # nonroot-v2 SCC in the agent namespace, so the pod can run as UID 1000.
+  enabled: false
+
 #service:
 #  type: ClusterIP
 #  port: 80

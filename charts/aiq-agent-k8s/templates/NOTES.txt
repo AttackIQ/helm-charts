@@ -1,0 +1,14 @@
+{{- if and (.Capabilities.APIVersions.Has "security.openshift.io/v1") (not .Values.openshift.enabled) }}
+WARNING: this cluster is OpenShift, but openshift.enabled is false.
+The default restricted-v2 SCC does not allow the agent's UID 1000, so the pod
+{{ include "agent-k8s.fullname" . }}-0 will not be created unless its service account was
+granted an SCC by other means. To let the chart grant nonroot-v2 in namespace
+{{ .Values.namespace }}, run the same install command with:
+
+  --set openshift.enabled=true
+
+{{ end -}}
+Check the agent pod:
+
+  kubectl get pods -n {{ .Values.namespace }}
+  kubectl logs {{ include "agent-k8s.fullname" . }}-0 -n {{ .Values.namespace }}
