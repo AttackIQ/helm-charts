@@ -3,6 +3,16 @@ entries:
   aiq-agent-k8s:
   - apiVersion: v2
     appVersion: 3.11.29-1
+    created: "2026-12-15T19:15:37.069277646Z"
+    description: A Helm chart for running the AttackIQ agent in Kubernetes.
+    digest: a01b626585df92c9aaae437ba2a1b5aa9e90388f2aef55f024d74da6e45fff6d
+    name: aiq-agent-k8s
+    type: application
+    urls:
+    - https://github.com/AttackIQ/helm-charts/releases/download/aiq-agent-k8s-0.5.1/aiq-agent-k8s-0.5.1.tgz
+    version: 0.5.1
+  - apiVersion: v2
+    appVersion: 3.11.29-1
     created: "2026-12-15T08:04:34.729337793Z"
     description: A Helm chart for running the AttackIQ agent in Kubernetes.
     digest: cf666a61a59d92be228303377b2771b99c5acf5d15879f6e3d0eba3ff937f740
@@ -201,4 +211,4 @@ entries:
     urls:
     - https://github.com/AttackIQ/helm-charts/releases/download/aiq-agent-k8s-0.1.3/aiq-agent-k8s-0.1.3.tgz
     version: 0.1.3
-generated: "2026-12-15T08:04:34.729524088Z"
+generated: "2026-12-15T19:15:37.069410885Z"
