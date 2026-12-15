@@ -1,7 +1,7 @@
 # AttackIQ Endpoint Agent in Kubernetes
 
 ![App: 3.11.29-1](https://img.shields.io/badge/App_Version-3.11.29--1-informational?style=flat-square)
-![Chart: 0.5.0](https://img.shields.io/badge/Chart_Version-0.5.0-informational?style=flat-square)
+![Chart: 0.5.1](https://img.shields.io/badge/Chart_Version-0.5.1-informational?style=flat-square)
 
 This is a helm chart for provisioning an AttackIQ endpoint agent into a k8s cluster.
 
@@ -31,7 +31,9 @@ While you may use the cluster of your choice when selecting a staging environmen
 ### Agent Version
 
 Current Kubernetes scenarios require agent `3.10.5` or later, which bundles Python 3.13 or later.
-Chart `0.4.0` deploys agent `3.8.21` (Python 3.11) and is too old for them. See [Upgrading and Checking the Agent Version](#upgrading-and-checking-the-agent-version).
+Charts before `0.5.0` deploy agents that are too old for them: chart `0.4.0` deploys agent `3.8.21` (Python 3.11), and the `0.4.x-beta` prereleases deploy agent `3.9.60` or earlier.
+These charts stay in the repository so that existing installations can be upgraded; do not use them for new installations.
+See [Upgrading and Checking the Agent Version](#upgrading-and-checking-the-agent-version).
 
 ## Repo
 
@@ -83,7 +85,7 @@ You are now ready to install the helm chart.
 
 ```
 helm upgrade --install aiq-agent-k8s attackiq/aiq-agent-k8s \
-  --version 0.5.0 \
+  --version 0.5.1 \
   --namespace aiq-agent-k8s \
   --wait --timeout 10m
 ```
@@ -126,7 +128,7 @@ To upgrade an existing installation, including one installed from chart `0.4.0`,
 ```
 helm repo update
 helm upgrade --install aiq-agent-k8s attackiq/aiq-agent-k8s \
-  --version 0.5.0 \
+  --version 0.5.1 \
   --namespace aiq-agent-k8s \
   --wait --timeout 10m
 ```
