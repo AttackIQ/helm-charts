@@ -73,9 +73,10 @@ function init_kubeconfig {
 }
 
 function save_kenv {
+  # Single write into the pre-created file: /etc itself is root-owned, so an
+  # in-place edit (sed -i makes a temp file in /etc) would fail (spec 006).
   outfile="/etc/aiq_kenv"
-  env | grep -E '^KUBERNETES' > $outfile
-  sed -i 's/\(^KUBERNETES.*\)/export \1/g' $outfile
+  env | grep -E '^KUBERNETES' | sed 's/^/export /' > "$outfile"
 }
 
 echo "Generating base agent config..."
@@ -94,7 +95,12 @@ fi
 # get and update the rest of the agent configuration
 get_config_map_value ".global.auth-token"
 auth_token=$VAL
-echo "Auth token=$auth_token"
+# Never log the token itself (spec 006, R4).
+if [[ -n $auth_token && $auth_token != "null" ]]; then
+  echo "Auth token=<set>"
+else
+  echo "Auth token=<not set>"
+fi
 update_agent_config_value ".auth-token = \"${auth_token}\""
 
 get_config_map_value ".global.platform-address"

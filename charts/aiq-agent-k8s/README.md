@@ -1,7 +1,7 @@
 # AttackIQ Endpoint Agent in Kubernetes
 
-![App: 3.11.29-1](https://img.shields.io/badge/App_Version-3.11.29--1-informational?style=flat-square)
-![Chart: 0.5.2](https://img.shields.io/badge/Chart_Version-0.5.2-informational?style=flat-square)
+![App: 3.11.29-2](https://img.shields.io/badge/App_Version-3.11.29--2-informational?style=flat-square)
+![Chart: 0.5.3](https://img.shields.io/badge/Chart_Version-0.5.3-informational?style=flat-square)
 
 This is a helm chart for provisioning an AttackIQ endpoint agent into a k8s cluster.
 
@@ -17,6 +17,14 @@ This is a helm chart for provisioning an AttackIQ endpoint agent into a k8s clus
 * This chart is designed to be deployed in a namespace dedicated to the agent. This is to avoid conflicts with other resources in the cluster.
 * AttackIQ strongly recommends to deploy the agent into a staging environment first to ensure that it is working as expected before deploying into a production environment.
 * The agent must be deployed in a location where it can reach the AttackIQ platform, whether you are using the platform from the cloud or on-premises.
+
+### Node Disk
+
+The agent image is about 270 MB to download and about 0.8 GB unpacked. A node using containerd keeps both, about 1.1 GB. Each node that runs an agent pod needs that much free disk for the image, plus room for scenario downloads and logs; plan for at least 3 GB free.
+
+### Image Version
+
+Each chart version deploys the image named by its `appVersion` (chart `0.5.3` deploys `3.11.29-2`). Install or upgrade the chart to change the image; do not set `image.tag` to a different version, because the chart and the image are released and tested together.
 
 ### Tool Versions
 
@@ -85,7 +93,7 @@ You are now ready to install the helm chart.
 
 ```
 helm upgrade --install aiq-agent-k8s attackiq/aiq-agent-k8s \
-  --version 0.5.2 \
+  --version 0.5.3 \
   --namespace aiq-agent-k8s \
   --wait --timeout 10m
 ```
@@ -138,7 +146,7 @@ To upgrade an existing installation, including one installed from chart `0.4.0`,
 ```
 helm repo update
 helm upgrade --install aiq-agent-k8s attackiq/aiq-agent-k8s \
-  --version 0.5.2 \
+  --version 0.5.3 \
   --namespace aiq-agent-k8s \
   --wait --timeout 10m
 ```
@@ -194,5 +202,5 @@ If you have provisioned more than one agent, replace the `0` with the appropriat
 * If the deployment is in an unrecoverable state such as `ImagePullBackoff`, you may delete the deployment with helm (see Uninstall),
 fix the issue, and reinstall it.
 * If the initial image pull seems to be taking a long time, describe the pod to see if there are any errors. Otherwise, you may have a slow network connection.
-* The agent image is about 3.5 GB uncompressed. On nodes with little free disk, such as a single-node OpenShift Local or minikube VM, the node can report `DiskPressure` and evict the pod. Check with `kubectl describe node`, and give the node more disk or free some up.
+* The agent image needs about 1.1 GB of node disk (images before `3.11.29-2` needed 3.4 to 5.2 GB). On nodes with little free disk, such as a single-node OpenShift Local or minikube VM, the node can report `DiskPressure` and evict the pod. Check with `kubectl describe node`, and give the node more disk or free some up.
 * On OpenShift, if `kubectl describe statefulset aiq-agent-k8s -n aiq-agent-k8s` shows `unable to validate against any security context constraint`, install with `--set openshift.enabled=true` (see Installing on OpenShift).
